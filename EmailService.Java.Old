@@ -1,0 +1,235 @@
+package com.portifolio.portifolio.service;
+
+import com.portifolio.portifolio.model.ContactRequest;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.stereotype.Service;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.Context;
+@Service
+public class EmailService
+{
+    private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
+
+    @Autowired
+    private JavaMailSender mailSender;
+
+    @Autowired
+    private TemplateEngine templateEngine;
+
+    @Value("${app.mail.from}")
+    private String from;
+
+    @Value("${app.mail.to}")
+    private String to;
+
+    public void sendContactEmail(ContactRequest contactRequest) throws MessagingException
+    {
+        sendNotificationEmail(contactRequest);
+        sendConfirmationEmaill(contactRequest);
+    }
+
+    private void sendNotificationEmail(ContactRequest contactRequest) throws MessagingException
+    {
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
+        Context context = new Context();
+        context.setVariable("name", contactRequest.getName());
+        context.setVariable("email", contactRequest.getEmail());
+        context.setVariable("subject", contactRequest.getSubject());
+        context.setVariable("message", contactRequest.getMessage());
+
+        String htmlContent = templateEngine.process("contact-notif", context);
+        mimeMessageHelper.setTo(to);
+        mimeMessageHelper.setFrom(from);
+        mimeMessageHelper.setSubject("New Contact Form Submission: "+contactRequest);
+        mimeMessageHelper.setText(htmlContent, true);
+        mailSender.send(mimeMessage);
+        logger.info("Notification email sent successfully to {}", to);
+    }
+
+    private void sendConfirmationEmaill(ContactRequest contactRequest) throws  MessagingException
+    {
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
+        Context context = new Context();
+        context.setVariable("name", contactRequest.getName());
+        String htmlContent = templateEngine.process("contact-confirm", context);
+        mimeMessageHelper.setTo(contactRequest.getEmail());
+        mimeMessageHelper.setSubject("Thank you for reaching out!");
+        mimeMessageHelper.setText(htmlContent, true);
+        mailSender.send(mimeMessage);
+        logger.info("Confirmation email sent successfully to {}", contactRequest.getEmail());
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+package com.portifolio.portifolio.service;
+
+import com.portifolio.portifolio.model.ContactRequest;
+import com.google.api.client.googleapis.auth.oauth2.GoogleCredential;
+import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
+import com.google.api.client.json.gson.GsonFactory;
+import com.google.api.services.gmail.Gmail;
+import com.google.api.services.gmail.model.Message;
+import jakarta.mail.Session;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.MessagingException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.Context;
+
+import java.io.ByteArrayOutputStream;
+import java.util.Base64;
+import java.util.Properties;
+
+@Service
+public class EmailService {
+
+    private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
+    private static final GsonFactory JSON_FACTORY = GsonFactory.getDefaultInstance();
+
+
+    @Value("${app.mail.from}")
+    private String from;
+    @Value("${app.mail.to}")
+    private String to;
+
+
+    @Value("${GMAIL_CLIENT_ID}")
+    private String clientId;
+    @Value("${GMAIL_CLIENT_SECRET}")
+    private String clientSecret;
+    @Value("${GMAIL_REFRESH_TOKEN}")
+    private String refreshToken;
+    @Value("${GMAIL_FROM}")
+    private String gmailFrom;   // must match the Gmail account used for refresh token
+    @Value("${APP_NAME:PortfolioApp}")
+    private String appName;
+
+    private final TemplateEngine templateEngine;
+
+    public EmailService(TemplateEngine templateEngine) {
+        this.templateEngine = templateEngine;
+    }
+
+    // ===================== Public API =====================
+
+    public void sendContactEmail(ContactRequest contactRequest) throws MessagingException {
+        sendNotificationEmail(contactRequest);
+        sendConfirmationEmail(contactRequest);
+    }
+
+    private void sendNotificationEmail(ContactRequest contactRequest) throws MessagingException {
+        Context context = new Context();
+        context.setVariable("name", contactRequest.getName());
+        context.setVariable("email", contactRequest.getEmail());
+        context.setVariable("subject", contactRequest.getSubject());
+        context.setVariable("message", contactRequest.getMessage());
+        String htmlContent = templateEngine.process("contact-notif", context);
+
+        MimeMessage mime = newMime();
+        mime.setFrom(new InternetAddress(from));
+        mime.setRecipients(jakarta.mail.Message.RecipientType.TO, to);
+        if (contactRequest.getEmail() != null && !contactRequest.getEmail().isBlank()) {
+            mime.setReplyTo(new jakarta.mail.Address[]{ new InternetAddress(contactRequest.getEmail()) });
+        }
+        mime.setSubject("New Contact Form Submission: " + contactRequest.getSubject());
+        mime.setContent(htmlContent, "text/html; charset=UTF-8");
+
+        sendViaGmail(mime);
+        logger.info("Notification email sent successfully to {}", to);
+    }
+
+    private void sendConfirmationEmail(ContactRequest contactRequest) throws MessagingException {
+        Context context = new Context();
+        context.setVariable("name", contactRequest.getName());
+        String htmlContent = templateEngine.process("contact-confirm", context);
+
+        MimeMessage mime = newMime();
+        mime.setFrom(new InternetAddress(from));
+        mime.setRecipients(jakarta.mail.Message.RecipientType.TO, contactRequest.getEmail());
+        mime.setSubject("Thank you for reaching out!");
+        mime.setContent(htmlContent, "text/html; charset=UTF-8");
+
+        sendViaGmail(mime);
+        logger.info("Confirmation email sent successfully to {}", contactRequest.getEmail());
+    }
+
+    // ===================== Gmail API plumbing =====================
+
+    private Gmail gmail() {
+        try {
+            var transport = GoogleNetHttpTransport.newTrustedTransport();
+            var credential = new GoogleCredential.Builder()
+                    .setTransport(transport)
+                    .setJsonFactory(JSON_FACTORY)
+                    .setClientSecrets(clientId, clientSecret)
+                    .build();
+            credential.setRefreshToken(refreshToken);
+            credential.refreshToken();
+            return new Gmail.Builder(transport, JSON_FACTORY, credential)
+                    .setApplicationName(appName)
+                    .build();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to initialize Gmail client", e);
+        }
+    }
+
+    private MimeMessage newMime() {
+        return new MimeMessage(Session.getInstance(new Properties()));
+    }
+
+    private void sendViaGmail(MimeMessage mime) {
+        try {
+            if (mime.getFrom() == null || mime.getFrom().length == 0) {
+                mime.setFrom(new InternetAddress(gmailFrom));
+            }
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            mime.writeTo(baos);
+            String raw = Base64.getUrlEncoder().encodeToString(baos.toByteArray());
+            Message msg = new Message().setRaw(raw);
+
+            Message sent = gmail().users().messages().send(gmailFrom, msg).execute();
+            logger.debug("Gmail API sent message id={}", sent.getId());
+        } catch (Exception e) {
+            throw new RuntimeException("Gmail API send failed", e);
+        }
+    }
+}

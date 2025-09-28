@@ -19,8 +19,8 @@ public class WebConfig
         config.setAllowedOrigins(List.of("http://localhost:3000", "https://deveram.guru"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
-        config.setExposedHeaders(List.of("Location")); // optional
-        config.setAllowCredentials(true); // if you use cookies/auth
+        config.setExposedHeaders(List.of("Location"));
+        config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

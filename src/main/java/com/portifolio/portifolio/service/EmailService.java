@@ -43,7 +43,7 @@ public class EmailService
         context.setVariable("name", contactRequest.getName());
         context.setVariable("email", contactRequest.getEmail());
         context.setVariable("subject", contactRequest.getSubject());
-        context.setVariable("message", contactRequest.getSubject());
+        context.setVariable("message", contactRequest.getMessage());
 
         String htmlContent = templateEngine.process("contact-notif", context);
         mimeMessageHelper.setTo(to);
@@ -69,3 +69,22 @@ public class EmailService
     }
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

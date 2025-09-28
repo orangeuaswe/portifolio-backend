@@ -1,0 +1,9 @@
+com\portifolio\portifolio\controller\ContactController.class
+com\portifolio\portifolio\service\EmailService.class
+com\portifolio\portifolio\config\MailConfig.class
+com\portifolio\portifolio\controller\Controller.class
+com\portifolio\portifolio\PortifolioApplication.class
+com\portifolio\portifolio\config\SecurityConfig.class
+com\portifolio\portifolio\model\ContactRequest.class
+com\portifolio\portifolio\config\WebConfig.class
+com\portifolio\portifolio\exception\GlobalExceptionHandler.class

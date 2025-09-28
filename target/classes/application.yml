@@ -1,0 +1,38 @@
+spring:
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: anirudhdeveram.dev@gmail.com
+    password: twjf vbpr mici wbwm
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 3000
+          writetimeout: 5000
+
+spotify:
+  client-id: ${SPOTIFY_CLIENT_ID:25be1b7b55094119afb51eeb5ae76e36}
+  client-secret: ${SPOTIFY_CLIENT_SECRET:72422343f69e441f9d0790c18f3936b2}
+  refresh-token: ${SPOTIFY_REFRESH_TOKEN:AQAmS-B3VOZJ7GA99cBHdG7vIEmpqme35lmH_IbRpt2BnRtShhGE-lHbt9pttpNtY54apuluP7uBr21WJu6qIyTZ8BXI1RQPj8GjyrqMt0GFmx1XtB5VZNx1bBsbC3A39BmSVXix6uQIaRzNjmQmvIjVNNPQW_O6OpuTr7cOfkcDDp4LWzOoYUAamleUgKoeF95HGeI9r-JK8uDWefofVsGnCQtRfdb7t9sYH4kLdWZoNAgK9vaWfZboC3LZ_nea}
+
+app:
+  mail:
+    from: anirudhdeveram.dev@gmail.com
+    to: anirudhdeveram@gmail.com
+
+logging:
+  level:
+    org.springframework.mail: DEBUG
+    org.springframework.security: TRACE
+    org.springframework.web: DEBUG
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+server:
+  port: ${SERVER_PORT:8080}
