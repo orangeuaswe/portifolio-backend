@@ -12,7 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins={"http://localhost:3000","https://deveram.guru","https://deveram.nyc"})
+@CrossOrigin(origins={"http://localhost:3000","https://deveram.guru","https://www.deveram.guru","https://deveram.nyc","https://www.deveram.nyc"})
 public class NowPlayingController
 {
     @Autowired
