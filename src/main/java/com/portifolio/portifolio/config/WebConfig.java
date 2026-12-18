@@ -16,7 +16,7 @@ public class WebConfig
     public UrlBasedCorsConfigurationSource corsConfigurationSource()
     {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:3000", "https://deveram.guru", "https://deveram.nyc"));
+        config.setAllowedOrigins(List.of("http://localhost:3000", "https://deveram.guru"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Location"));

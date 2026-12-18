@@ -10,21 +10,23 @@ public class NowPlayingResponse
     private String platform;
     private Track track;
     private long progress;
+    private String playedAt;
 
     public NowPlayingResponse()
     {
 
     }
-    public NowPlayingResponse(boolean playing, String platform, Track track, long progress)
+    public NowPlayingResponse(boolean playing, String platform, Track track, long progress, String playedAt)
     {
         this.isPlaying = playing;
         this.platform = platform;
         this.track = track;
         this.progress = progress;
+        this.playedAt = playedAt;
     }
     public static NowPlayingResponse empty()
     {
-        return new NowPlayingResponse(false,null,null,0);
+        return new NowPlayingResponse(false,null,null,0,null);
     }
     public boolean isPlaying()
     {
@@ -57,5 +59,13 @@ public class NowPlayingResponse
 
     public void setProgress(long progress) {
         this.progress = progress;
+    }
+    public String getPlayedAt()
+    {
+        return playedAt;
+    }
+    public void setPlayedAt()
+    {
+        this.playedAt = playedAt;
     }
 }

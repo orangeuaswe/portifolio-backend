@@ -15,9 +15,9 @@ spring:
           writetimeout: 5000
 
 spotify:
-  client-id: ${SPOTIFY_CLIENT_ID:dummy-client}
-  client-secret: ${SPOTIFY_CLIENT_SECRET:dummy-secret}
-  refresh-token: ${SPOTIFY_REFRESH_TOKEN:dummy-refresh}
+  client-id: 25be1b7b55094119afb51eeb5ae76e36
+  client-secret: 6e8b211380f442159f82899793379448
+  refresh-token: AQAQs5DdOJsjrSeVEnmCU325Nz93gJ_jYH2P9S0mJJSfJiUvRZo5SzNvw53gvuJzbBXPdUw98_c2PKsoefos0MnUyj9VTLby-S6xBGa1xTAsPvRHGVFQoP9HRmPNnt1iiLI
 
 app:
   mail:
